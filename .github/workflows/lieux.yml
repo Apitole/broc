@@ -1,0 +1,29 @@
+name: Lieux permanents (OSM)
+
+on:
+  schedule:
+    - cron: '30 4 * * 1' # chaque lundi
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  lieux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - run: python scripts/lieux.py
+      - name: Commit & push lieux.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/lieux.json
+          git diff --cached --quiet || git commit -m "data: lieux permanents $(date -u +%Y-%m-%d)"
+          git pull --rebase -q || true
+          git push
