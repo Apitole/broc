@@ -1,0 +1,27 @@
+name: Explorer ADEME (temporaire)
+on: workflow_dispatch
+jobs:
+  x:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sSL "https://www.data.gouv.fr/api/1/datasets/r/0e864a1c-b147-4549-a2dd-0b918e70c53c" -o a.csv
+          ls -la a.csv
+          head -c 2500 a.csv; echo
+          python3 - <<'PY'
+          import csv,collections,sys
+          csv.field_size_limit(10**9)
+          r=csv.DictReader(open('a.csv',encoding='utf-8',errors='replace'))
+          print(r.fieldnames)
+          c=collections.Counter(); a=collections.Counter(); n=0; ex=[]
+          for row in r:
+              n+=1
+              for k in r.fieldnames:
+                  kl=k.lower()
+                  if 'type' in kl and 'acteur' in kl: c[row[k]]+=1
+                  if 'action' in kl or 'propos' in kl: 
+                      for v in row[k].split('|')[:20]: a[v.strip()[:60]]+=1
+              if len(ex)<3: ex.append(row)
+          print('lignes',n); print('TYPES',c.most_common(40)); print('ACTIONS',a.most_common(40))
+          for e in ex: print({k:v[:120] for k,v in e.items()})
+          PY
