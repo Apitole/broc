@@ -19,7 +19,7 @@ area["ISO3166-1"="FR"][admin_level=2]->.fr;
 );
 out center tags;
 """
-EXCLURE = re.compile(r"easy ?cash|cash converters|cash express|happy cash|librairie|bouquin|d[ée]j[aà] lus|lire\b|fripe|v[eê]tement|kilo|pu[eé]riculture|b[eé]b[eé]|jeux vid[eé]o|t[eé]l[eé]phon|smartphone|informatique|v[eé]lo|auto|moto|pneu|livre|disque|vinyle", re.I)
+EXCLURE = re.compile(r"confidentiel|immo\b|racing|[ée]lectrom[ée]nager|\bcash\b|easy ?cash|cash converters|cash express|happy cash|librairie|bouquin|d[ée]j[aà] lus|lire\b|fripe|v[eê]tement|kilo|pu[eé]riculture|b[eé]b[eé]|jeux vid[eé]o|t[eé]l[eé]phon|smartphone|informatique|v[eé]lo|auto|moto|pneu|livre|disque|vinyle", re.I)
 
 def type_de(nom, t):
     n = nom.lower()
