@@ -13,6 +13,8 @@ area["ISO3166-1"="FR"][admin_level=2]->.fr;
 (
   nwr["shop"~"^(second_hand|charity)$"](area.fr);
   nwr["name"~"emma[uü]s|ressourcerie|recyclerie|r[ée]emploi",i](area.fr);
+  nwr["name"~"troc\\.?com|troc de l|trocante|stand.?buy.?me|happy troc|la trocante|troc'?occas|troc ?house|dépôt.?vente|depot.?vente",i](area.fr);
+  nwr["brand"~"troc|stand.?buy.?me|trocante",i](area.fr);
 );
 out center tags;
 """
@@ -20,6 +22,7 @@ EXCLURE = re.compile(r"easy ?cash|cash converters|cash express|happy cash|librai
 
 def type_de(nom, t):
     n = nom.lower()
+    if re.search(r"troc|stand.?buy.?me", n): return "depot-vente"
     if re.search(r"emma[uü]s", n): return "emmaus"
     if re.search(r"ressourcerie|recyclerie|r[ée]emploi", n): return "ressourcerie"
     if t.get("shop") == "charity" or re.search(r"croix.rouge|secours|vestiboutique|solidaire|caritati", n): return "solidaire"
