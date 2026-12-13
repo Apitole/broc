@@ -50,6 +50,7 @@ input[type=range]{accent-color:var(--red);width:96px}
 .side.on{display:flex}
 #map{flex:1;background:var(--paper)}
 
+.side-top{display:none}
 .tabs{display:flex;border-bottom:1px solid var(--ink)}
 .tabs button{flex:1;height:46px;border:0;background:#fff;cursor:pointer;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:500;color:var(--g);border-bottom:3px solid transparent}
 .tabs button.on{color:var(--ink);border-bottom-color:var(--red)}
@@ -141,6 +142,15 @@ input[type=range]{accent-color:var(--red);width:96px}
   .side{position:absolute;left:0;right:0;bottom:0;width:auto;height:62%;border-right:0;border-top:1px solid var(--ink);transform:translateY(100%);transition:transform .3s ease;box-shadow:0 -10px 30px rgba(0,0,0,.08)}
   .side.open{transform:none}
   .fab{display:block;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:600}
+  /* Liste en plein écran sur téléphone (retour Mathis 13/12) : filtres repliés, la liste prend la place */
+  .side{height:100%;border-top:0}
+  .side.open~.fab{display:none}
+  .side-top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--alt)}
+  .side-top button{background:none;border:0;font:500 14px Jost,sans-serif;color:var(--ink);padding:8px 6px;cursor:pointer}
+  .side-top #bFiltres{border:1px solid var(--ink);padding:6px 12px}
+  .side:not(.fo) .ctrl{display:none}
+  .side .legal{display:none}
+  .tabs button{height:40px}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
 </style>
@@ -159,6 +169,7 @@ input[type=range]{accent-color:var(--red);width:96px}
 
 <div class="body">
   <aside class="side" id="side">
+    <div class="side-top"><button type="button" id="fermer">▾ Voir la carte</button><button type="button" id="bFiltres" aria-expanded="false">Filtres ▸</button></div>
     <div class="tabs" role="tablist">
       <button class="on" data-tab="ev" role="tab">Événements<span id="nEv">0</span></button>
       <button data-tab="li" role="tab">Lieux à l'année<span id="nLi">0</span></button>
@@ -389,7 +400,9 @@ $('list').addEventListener('click', e => {
   (onglet === 'ev' ? calque : calqueLi).zoomToShowLayer(m, () => { map.setView(m.getLatLng(), Math.max(map.getZoom(), 14)); m.openPopup(); });
 });
 $('voirLi').onchange = e => { voirLieux = e.target.checked; maj(); };
-$('fab').onclick = () => $('side').classList.toggle('open');
+$('fab').onclick = () => $('side').classList.add('open');
+$('fermer').onclick = () => $('side').classList.remove('open');
+$('bFiltres').onclick = () => { const o = $('side').classList.toggle('fo'); $('bFiltres').textContent = o ? 'Filtres ▾' : 'Filtres ▸'; $('bFiltres').setAttribute('aria-expanded', o); };
 addEventListener('resize', () => document.documentElement.style.setProperty('--hh', $('head').offsetHeight + 'px'));
 
 charger();
