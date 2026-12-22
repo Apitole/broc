@@ -166,29 +166,30 @@ def ressourceries():
         out.append(lieu(e["name"], "ressourcerie", lat, lon, a.get("addressLocality"), ", ".join(x for x in [rue, ville] if x)))
     return out
 
-MOTS = ["brocante", "brocanteur", "antiquites", "antiquaire", "depot vente", "troc", "trocante", "vide grenier", "occasion", "occaz",
+MOTS = ["depot vente", "troc", "trocante", "vide grenier", "brocante", "brocanteur", "antiquites", "antiquaire", "occasion", "occaz",
         "ressourcerie", "recyclerie", "puces", "grenier", "chineur", "trouvailles", "caverne des particuliers", "emmaus"]
 NOM_OK = re.compile(r"brocant|antiqu|d[ée]p[oô]t.{0,4}vente|\btroc|vide.?grenier|\bgrenier|occas|occaz|ressourcerie|recyclerie|\bpuces\b|chineu|trouvaille|caverne des part|emma[uü]s", re.I)
 HORS_SUJET = re.compile(r"machine|industri|mat[ée]riel|engin|agricol|btp|pi[eè]ces|photo|golf|nautis|bateau|piano|musi|ski\b|sport|mode\b|couture|chic\b|robe|mari[ée]e|dressing|enfant|kid|baby|bijou|\bor\b|montre|v[eê]tement|palette|conteneur|bureau", re.I)
 
-def entreprises():
+def entreprises(liste=MOTS, minutes=12):
     """Annuaire des entreprises (État, Licence Ouverte). Sociétés et associations seulement, jamais les entrepreneurs
     individuels : leur adresse est souvent leur domicile. Il faut une enseigne déclarée ou au moins un salarié."""
-    out, vus, rates = [], set(), 0
-    for mot in MOTS:
+    out, vus, rates, fin = [], set(), 0, time.time() + minutes * 60
+    for mot in liste:
         page = 1
         while True:
             d = None
-            for essai in range(6):
+            for essai in range(4):
                 try:
                     r = requests.get("https://recherche-entreprises.api.gouv.fr/search", timeout=40, headers=UA, params={
                         "q": mot, "activite_principale": "47.79Z", "etat_administratif": "A", "per_page": 25, "page": page, "limite_matching_etablissements": 100})
                     if r.ok: d = r.json(); break
                 except requests.RequestException: pass
-                time.sleep(3 + 4 * essai)
+                time.sleep(1 + 2 * essai)
             if d is None:
                 rates += 1; page += 1
-                if rates > 15: raise RuntimeError("annuaire des entreprises indisponible")
+                if page > 30 or rates > 40: break
+                if time.time() > fin: break
                 continue
             for e in d["results"]:
                 if str(e.get("nature_juridique") or "1000").startswith("1"): continue
@@ -205,8 +206,9 @@ def entreprises():
                     v = (s.get("libelle_commune") or "").title()
                     adr = re.sub(r"\s+\d{5}\s.*$", "", s.get("adresse") or "").title()
                     out.append(lieu(nom.title() if nom.isupper() else nom, typ, s["latitude"], s["longitude"], v, f"{adr}, {s.get('code_postal') or ''} {v}", verif=1))
-            if page >= d["total_pages"] or page >= 300: break
+            if page >= d["total_pages"] or time.time() > fin: break
             page += 1; time.sleep(.25)
+    if rates: print("annuaire des entreprises :", rates, "pages manquées", file=sys.stderr)
     return out
 
 def geocode(adr):
