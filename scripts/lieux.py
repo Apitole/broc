@@ -17,11 +17,17 @@ area["ISO3166-1"="FR"][admin_level=2]->.fr;
   nwr["shop"~"^(second_hand|charity)$"](area.fr);
   nwr["name"~"emma[uü]s|ressourcerie|recyclerie|r[ée]emploi",i](area.fr);
   nwr["name"~"troc\\.?com|troc de l|trocante|stand.?buy.?me|happy troc|la trocante|troc'?occas|troc ?house|dépôt.?vente|depot.?vente",i](area.fr);
-  nwr["shop"="antiques"](area.fr);
-  nwr["shop"]["name"~"brocante|brocanteur|antiquit|vide.?grenier|puces",i](area.fr);
-  nwr["amenity"="marketplace"]["name"~"puces|brocante|antiquaire",i](area.fr);
-  nwr["name"~"^timicmac|^occaz.?store|village des (antiquaires|brocanteurs)",i](area.fr);
   nwr["brand"~"troc|stand.?buy.?me|trocante",i](area.fr);
+);
+out center tags;
+"""
+REQUETE_BROC = r"""
+[out:json][timeout:600];
+area["ISO3166-1"="FR"][admin_level=2]->.fr;
+(
+  nwr["shop"="antiques"](area.fr);
+  nwr["shop"]["name"~"brocante|brocanteur|antiquit|antiquaire|vide.?grenier|puces|timicmac|occaz.?store",i](area.fr);
+  nwr["amenity"="marketplace"]["name"~"puces|brocante|antiquaire",i](area.fr);
 );
 out center tags;
 """
@@ -233,17 +239,17 @@ def fusion(sources):
             garde.append(l); grille.setdefault((round(l["lat"] / .02), round(l["lon"] / .03)), []).append(l)
     return garde
 
-def osm():
+def osm(requete=REQUETE):
     data = None
-    for url in SERVEURS:
-        for essai in range(2):
+    for url in SERVEURS * 3:
+        for essai in range(1):
             try:
-                r = requests.post(url, data={"data": REQUETE}, timeout=900, headers={"User-Agent": "broc-carte/1.0 (carte des chines)"})
+                r = requests.post(url, data={"data": requete}, timeout=900, headers={"User-Agent": "broc-carte/1.0 (carte des chines)"})
                 if r.ok: data = r.json(); break
                 print(url, r.status_code, file=sys.stderr)
             except Exception as e:
                 print(url, e, file=sys.stderr)
-            time.sleep(30)
+            time.sleep(45)
         if data: break
     if not data: raise RuntimeError("Overpass injoignable")
     vus, lieux = set(), []
@@ -266,12 +272,13 @@ def osm():
 def main():
     avg = avec_cache("au-vide-grenier", au_vide_grenier)
     base = avec_cache("osm", osm)
+    broc = avec_cache("osm-brocantes", lambda: osm(REQUETE_BROC))
     if not base: sys.exit("Aucune donnée OpenStreetMap")
     ad = avec_cache("ademe", lambda: ademe([]))
     if avg:  # le site de l'enseigne fait foi : on retire ses magasins fermés ou mal placés
         hors = re.compile(r"^au vide.?grenier\b", re.I)
-        base = [l for l in base if not hors.search(l["name"])]; ad = [l for l in ad if not hors.search(l["name"])]
-    lieux = fusion([avg, avec_cache("manuels-geo", manuels), avec_cache("troc-com", troc_com), base,
+        base = [l for l in base if not hors.search(l["name"])]; broc = [l for l in broc if not hors.search(l["name"])]; ad = [l for l in ad if not hors.search(l["name"])]
+    lieux = fusion([avg, avec_cache("manuels-geo", manuels), avec_cache("troc-com", troc_com), base, broc,
                     avec_cache("ressourceries", ressourceries), ad, avec_cache("entreprises", entreprises)])
     lieux.sort(key=lambda x: (x["type"], x["name"]))
     out = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
