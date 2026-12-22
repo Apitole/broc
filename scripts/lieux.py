@@ -33,7 +33,7 @@ out center tags;
 """
 EXCLURE = re.compile(r"confidentiel|immo\b|racing|[ée]lectrom[ée]nager|\bcash\b|easy ?cash|cash converters|cash express|happy cash|librairie|bouquin|d[ée]j[aà] lus|lire\b|fripe|v[eê]tement|kilo|pu[eé]riculture|b[eé]b[eé]|jeux vid[eé]o|t[eé]l[eé]phon|smartphone|informatique|v[eé]lo|auto|moto|pneu|livre|disque|vinyle", re.I)
 
-PERMANENT = re.compile(r"vide.?greniers? permanent|^au vide.?grenier\b|timicmac|occaz.?store|brocante st[ée]phanoise|o.chineur\b|eccokaz", re.I)
+PERMANENT = re.compile(r"vide.?greniers? permanent|^au vide.?grenier\b|timicmac|occaz.?store|brocante st[ée]phanoise|o.chineur\b|eccokaz|^comme au vide.?grenier", re.I)
 BROCANTE = re.compile(r"brocant|antiqu|\bpuces\b|\bchineu[rs]", re.I)
 
 PAS_UN_LIEU = re.compile(r"^(rue|impasse|mail|place|all[ée]e|chemin|avenue|boulevard|square|route|parking|arr[êe]t|navette)\b|^ancien|\bex[- ]emma|ferm[ée] d[ée]finit|disciples|emma[uü]s connect|(restos?|restaurants?) du c(oe|œ)ur|[ée]picerie|ca\$h", re.I)
@@ -169,7 +169,7 @@ def ressourceries():
 MOTS = ["depot vente", "troc", "trocante", "vide grenier", "brocante", "brocanteur", "antiquites", "antiquaire", "occasion", "occaz",
         "ressourcerie", "recyclerie", "puces", "grenier", "chineur", "trouvailles", "caverne des particuliers", "emmaus"]
 NOM_OK = re.compile(r"brocant|antiqu|d[ée]p[oô]t.{0,4}vente|\btroc|vide.?grenier|\bgrenier|occas|occaz|ressourcerie|recyclerie|\bpuces\b|chineu|trouvaille|caverne des part|emma[uü]s", re.I)
-HORS_SUJET = re.compile(r"machine|industri|mat[ée]riel|engin|agricol|btp|pi[eè]ces|photo|golf|nautis|bateau|piano|musi|ski\b|sport|mode\b|couture|chic\b|robe|mari[ée]e|dressing|enfant|kid|baby|bijou|\bor\b|montre|v[eê]tement|palette|conteneur|bureau", re.I)
+HORS_SUJET = re.compile(r"machine|industri|mat[ée]riel|engin|agricol|btp|pi[eè]ces|photo|golf|nautis|bateau|piano|musi|ski\b|sport|mode\b|couture|chic\b|robe|mari[ée]e|dressing|enfant|kid|baby|bijou|\bor\b|montre|v[eê]tement|palette|conteneur|bureau|carrefour|rive droite|voiture|v[eé]hicule", re.I)
 
 def entreprises(liste=MOTS, minutes=12):
     """Annuaire des entreprises (État, Licence Ouverte). Sociétés et associations seulement, jamais les entrepreneurs
