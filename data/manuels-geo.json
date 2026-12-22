@@ -1,0 +1,167 @@
+[
+{
+"name": "La Brocante Stéphanoise",
+"type": "permanent",
+"lat": 45.48748,
+"lon": 4.33063,
+"city": "La Fouillouse",
+"address": "1611 Route Départementale 1082, 42480 La Fouillouse",
+"hours": "",
+"website": "https://labrocantestephanoise.fr/",
+"phone": "+33 4 26 56 56 56"
+},
+{
+"name": "Timicmac Morlaix",
+"type": "permanent",
+"lat": 48.58083,
+"lon": -3.863,
+"city": "Saint-Martin-des-Champs",
+"address": "795 Route de l'Espérance, 29600 Saint-Martin-des-Champs",
+"hours": "",
+"website": "https://www.timicmac.fr/",
+"phone": ""
+},
+{
+"name": "Timicmac Brest",
+"type": "permanent",
+"lat": 48.41389,
+"lon": -4.44452,
+"city": "Guipavas",
+"address": "142 Boulevard de Coataudon, 29490 Guipavas",
+"hours": "",
+"website": "https://www.timicmac.fr/",
+"phone": ""
+},
+{
+"name": "Timicmac Vannes",
+"type": "permanent",
+"lat": 47.65014,
+"lon": -2.71354,
+"city": "Séné",
+"address": "7 Rue de Lorraine, 56860 Séné",
+"hours": "",
+"website": "https://www.timicmac.fr/",
+"phone": ""
+},
+{
+"name": "Timicmac Lorient",
+"type": "permanent",
+"lat": 47.7852,
+"lon": -3.34357,
+"city": "Caudan",
+"address": "94 Rue Henri Ducassou, 56850 Caudan",
+"hours": "",
+"website": "https://www.timicmac.fr/",
+"phone": ""
+},
+{
+"name": "Timicmac Narbonne",
+"type": "permanent",
+"lat": 43.17171,
+"lon": 2.97956,
+"city": "Narbonne",
+"address": "41 Avenue du Champ de Mars, 11100 Narbonne",
+"hours": "",
+"website": "https://www.timicmac.fr/",
+"phone": ""
+},
+{
+"name": "Timicmac Valenciennes",
+"type": "permanent",
+"lat": 50.35017,
+"lon": 3.52122,
+"city": "Valenciennes",
+"address": "24 Avenue du Général Horne, 59300 Valenciennes",
+"hours": "",
+"website": "https://www.timicmac.fr/",
+"phone": ""
+},
+{
+"name": "Occaz'Store Saint-Alban",
+"type": "permanent",
+"lat": 43.69662,
+"lon": 1.40144,
+"city": "Saint-Alban",
+"address": "17 Impasse des Battants, 31140 Saint-Alban",
+"hours": "Mo-Sa 10:00-18:30",
+"website": "https://www.occaz-store.fr/",
+"phone": "05 62 22 54 01"
+},
+{
+"name": "Occaz'Store Lons",
+"type": "permanent",
+"lat": 43.30909,
+"lon": -0.41041,
+"city": "Lons",
+"address": "53 Boulevard Charles de Gaulle, 64140 Lons",
+"hours": "Tu-Sa 10:00-18:30",
+"website": "https://www.occaz-store.fr/",
+"phone": "05 64 72 09 20"
+},
+{
+"name": "Occaz'Store Albi",
+"type": "permanent",
+"lat": 43.91731,
+"lon": 2.11274,
+"city": "Albi",
+"address": "6 Allée du Commerce, 81990 Albi",
+"hours": "Mo 14:00-18:45; Tu-Sa 10:00-18:45",
+"website": "https://www.occaz-store.fr/",
+"phone": "05 63 80 03 46"
+},
+{
+"name": "Occaz'Store Idron",
+"type": "permanent",
+"lat": 43.2983,
+"lon": -0.30497,
+"city": "Idron",
+"address": "32 Route de Tarbes, 64320 Idron",
+"hours": "",
+"website": "https://www.occaz-store.fr/",
+"phone": ""
+},
+{
+"name": "O'Chineur",
+"type": "permanent",
+"lat": 49.77962,
+"lon": 4.69297,
+"city": "Warcq",
+"address": "50 Boulevard Lucien Pierquin, 08000 Warcq",
+"hours": "",
+"website": "https://www.ochineur.fr/",
+"phone": ""
+},
+{
+"name": "Eccokaz",
+"type": "permanent",
+"lat": 50.57381,
+"lon": 3.21122,
+"city": "Cysoing",
+"address": "110C Rue Lucie et Raymond Aubrac, 59830 Cysoing",
+"hours": "",
+"website": "https://www.eccokaz.fr/",
+"phone": ""
+},
+{
+"name": "Stand Buy Me Bruay-la-Buissière",
+"type": "depot-vente",
+"lat": 50.49686,
+"lon": 2.57672,
+"city": "Bruay-la-Buissière",
+"address": "435 Rue Christophe Colomb, 62700 Bruay-la-Buissière",
+"hours": "",
+"website": "https://www.standbuyme.fr/",
+"phone": "03 21 54 96 86"
+},
+{
+"name": "Stand Buy Me Courrières",
+"type": "depot-vente",
+"lat": 50.44855,
+"lon": 2.94408,
+"city": "Courrières",
+"address": "Rue Raoul Briquet, 62710 Courrières",
+"hours": "",
+"website": "https://www.standbuyme.fr/",
+"phone": "03 21 49 35 28"
+}
+]
