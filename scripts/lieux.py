@@ -171,16 +171,22 @@ HORS_SUJET = re.compile(r"machine|industri|mat[ée]riel|engin|agricol|btp|pi[eè
 def entreprises():
     """Annuaire des entreprises (État, Licence Ouverte). Sociétés et associations seulement, jamais les entrepreneurs
     individuels : leur adresse est souvent leur domicile. Il faut une enseigne déclarée ou au moins un salarié."""
-    out, vus = [], set()
+    out, vus, rates = [], set(), 0
     for mot in MOTS:
         page = 1
         while True:
-            for essai in range(5):
-                r = requests.get("https://recherche-entreprises.api.gouv.fr/search", timeout=40, headers=UA, params={
-                    "q": mot, "activite_principale": "47.79Z", "etat_administratif": "A", "per_page": 25, "page": page, "limite_matching_etablissements": 100})
-                if r.status_code != 429: break
-                time.sleep(3 + 3 * essai)
-            r.raise_for_status(); d = r.json()
+            d = None
+            for essai in range(6):
+                try:
+                    r = requests.get("https://recherche-entreprises.api.gouv.fr/search", timeout=40, headers=UA, params={
+                        "q": mot, "activite_principale": "47.79Z", "etat_administratif": "A", "per_page": 25, "page": page, "limite_matching_etablissements": 100})
+                    if r.ok: d = r.json(); break
+                except requests.RequestException: pass
+                time.sleep(3 + 4 * essai)
+            if d is None:
+                rates += 1; page += 1
+                if rates > 15: raise RuntimeError("annuaire des entreprises indisponible")
+                continue
             for e in d["results"]:
                 if str(e.get("nature_juridique") or "1000").startswith("1"): continue
                 for s in {x["siret"]: x for x in [e["siege"]] + e.get("matching_etablissements", [])}.values():
@@ -196,8 +202,8 @@ def entreprises():
                     v = (s.get("libelle_commune") or "").title()
                     adr = re.sub(r"\s+\d{5}\s.*$", "", s.get("adresse") or "").title()
                     out.append(lieu(nom.title() if nom.isupper() else nom, typ, s["latitude"], s["longitude"], v, f"{adr}, {s.get('code_postal') or ''} {v}", verif=1))
-            if page >= d["total_pages"] or page >= 60: break
-            page += 1; time.sleep(.16)
+            if page >= d["total_pages"] or page >= 300: break
+            page += 1; time.sleep(.25)
     return out
 
 def geocode(adr):
