@@ -2,6 +2,8 @@
 
 Sources : OpenStreetMap via l'API Overpass (© contributeurs OpenStreetMap, ODbL)
 et « Que faire de mes objets & déchets » de l'ADEME (data.gouv.fr, Licence Ouverte 2.0).
+Complété par les sites des enseignes (Au Vide Grenier, Troc.com), le Réseau National des Ressourceries,
+l'Annuaire des entreprises (État) et data/manuels.json. Chaque source est gardée dans data/ en cas de panne.
 Génère public/lieux.json. Lancé chaque semaine par .github/workflows/lieux.yml.
 """
 import json, re, sys, time, datetime, pathlib, requests
@@ -15,19 +17,29 @@ area["ISO3166-1"="FR"][admin_level=2]->.fr;
   nwr["shop"~"^(second_hand|charity)$"](area.fr);
   nwr["name"~"emma[uü]s|ressourcerie|recyclerie|r[ée]emploi",i](area.fr);
   nwr["name"~"troc\\.?com|troc de l|trocante|stand.?buy.?me|happy troc|la trocante|troc'?occas|troc ?house|dépôt.?vente|depot.?vente",i](area.fr);
+  nwr["shop"="antiques"](area.fr);
+  nwr["shop"]["name"~"brocante|brocanteur|antiquit|vide.?grenier|puces",i](area.fr);
+  nwr["amenity"="marketplace"]["name"~"puces|brocante|antiquaire",i](area.fr);
+  nwr["name"~"^timicmac|^occaz.?store|village des (antiquaires|brocanteurs)",i](area.fr);
   nwr["brand"~"troc|stand.?buy.?me|trocante",i](area.fr);
 );
 out center tags;
 """
 EXCLURE = re.compile(r"confidentiel|immo\b|racing|[ée]lectrom[ée]nager|\bcash\b|easy ?cash|cash converters|cash express|happy cash|librairie|bouquin|d[ée]j[aà] lus|lire\b|fripe|v[eê]tement|kilo|pu[eé]riculture|b[eé]b[eé]|jeux vid[eé]o|t[eé]l[eé]phon|smartphone|informatique|v[eé]lo|auto|moto|pneu|livre|disque|vinyle", re.I)
 
+PERMANENT = re.compile(r"vide.?greniers? permanent|^au vide.?grenier\b|timicmac|occaz.?store|brocante st[ée]phanoise|o.chineur\b|eccokaz", re.I)
+BROCANTE = re.compile(r"brocant|antiqu|\bpuces\b|\bchineu[rs]", re.I)
+
 def type_de(nom, t):
     n = nom.lower()
+    if PERMANENT.search(n): return "permanent"
     if re.search(r"troc|stand.?buy.?me", n): return "depot-vente"
     if re.search(r"emma[uü]s", n): return "emmaus"
     if re.search(r"ressourcerie|recyclerie|r[ée]emploi", n): return "ressourcerie"
     if t.get("shop") == "charity" or re.search(r"croix.rouge|secours|vestiboutique|solidaire|caritati", n): return "solidaire"
-    if re.search(r"d[ée]p[oô]t|troc|cash|brocante|antiquit|occas", n): return "depot-vente"
+    if re.search(r"d[ée]p[oô]t.?vente", n): return "depot-vente"
+    if t.get("shop") == "antiques" or BROCANTE.search(n): return "brocante"
+    if re.search(r"d[ée]p[oô]t|troc|occas|vide.?grenier", n): return "depot-vente"
     return "depot-vente" if t.get("shop") == "second_hand" else None
 
 def adresse(t):
@@ -64,8 +76,10 @@ def ademe(deja):
         except Exception: continue
         if not (41 < lat < 51.5 and -5.5 < lon < 10): continue
         n = nom.lower()
-        typ = ("emmaus" if re.search(r"emma[uü]s", n) else
+        typ = ("permanent" if PERMANENT.search(n) else
+               "emmaus" if re.search(r"emma[uü]s", n) else
                "ressourcerie" if re.search(r"ressourcerie|recyclerie|r[ée]emploi|trocante|recup", n) else
+               "brocante" if BROCANTE.search(n) and not re.search(r"d[ée]p[oô]t.?vente", n) else
                "solidaire" if row.get("type_dacteur") == "ess" or re.search(r"croix.rouge|secours|solidaire", n) else
                "depot-vente")
         if proche(lat, lon): continue
@@ -76,7 +90,150 @@ def ademe(deja):
         grille.setdefault((round(l["lat"], 2), round(l["lon"], 2)), []).append(l)
     return ajout
 
-def main():
+
+# ── Sources ajoutées : enseignes, réseau des ressourceries, annuaire des entreprises ──
+RACINE = pathlib.Path(__file__).resolve().parent.parent
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/143 Safari/537.36"}
+
+def lieu(name, typ, lat, lon, city="", address="", hours="", website="", phone="", **k):
+    return {"name": name.strip()[:80], "type": typ, "lat": round(float(lat), 5), "lon": round(float(lon), 5), "city": city or "",
+            "address": address or "", "hours": hours or "", "website": website or "", "phone": phone or "", **k}
+
+def avec_cache(nom, fonction):
+    """Garde la dernière bonne version : un site en panne ne fait pas disparaître ses lieux de la carte."""
+    f = RACINE / "data" / f"{nom}.json"
+    ancien = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    try:
+        neuf = fonction()
+        if neuf and len(neuf) >= 0.6 * len(ancien):
+            f.write_text(json.dumps(neuf, ensure_ascii=False, indent=0), encoding="utf-8")
+            print(nom, ":", len(neuf)); return neuf
+        print(nom, ": seulement", len(neuf), "lieux, on garde l'ancienne version", file=sys.stderr)
+    except Exception as e:
+        print(nom, ": erreur, on garde l'ancienne version :", e, file=sys.stderr)
+    return ancien
+
+def au_vide_grenier():
+    plan = requests.get("https://auvidegrenier.fr/sitemap/shops.xml", headers=UA, timeout=30).text
+    out = []
+    for u in re.findall(r"<loc>(https://auvidegrenier.fr/magasins/[^<]+)", plan):
+        page = requests.get(u, headers=UA, timeout=30).text
+        m = re.search(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', page, re.S)
+        if not m: continue
+        d = json.loads(m.group(1)); a, g = d.get("address", {}), d.get("geo") or {}
+        j = {"Monday": "Mo", "Tuesday": "Tu", "Wednesday": "We", "Thursday": "Th", "Friday": "Fr", "Saturday": "Sa", "Sunday": "Su"}
+        h = "; ".join(f"{j[o['dayOfWeek'].split('/')[-1]]} {o['opens']}-{o['closes']}" for o in d.get("openingHoursSpecification", [])
+                      if isinstance(o.get("dayOfWeek"), str) and o.get("opens"))
+        adr = f"{a.get('streetAddress', '')}, {a.get('postalCode', '')} {a.get('addressLocality', '')}".strip(", ")
+        lat, lon = (g.get("latitude"), g.get("longitude")) if g.get("latitude") else geocode(adr)
+        if lat: out.append(lieu(d["name"], "permanent", lat, lon, a.get("addressLocality"), adr, h, u, d.get("telephone")))
+        time.sleep(.3)
+    return out
+
+def troc_com():
+    import html
+    t = requests.get("https://www.troc.com/fr/magasins", headers=UA, timeout=40).text
+    out = []
+    for c in re.split(r"(?=js-card-liste-magasin)", t)[1:]:
+        m = re.search(r"data-lat='([\d.]+)' data-lng='(-?[\d.]+)' data-pid='58'", c)
+        n = re.search(r'name-magasin.*?<a href="([^"]+)"[^>]*>(.*?)</a>', c, re.S)
+        if not m or not n: continue
+        txt = re.sub(r"\s+", " ", html.unescape(re.sub("<[^>]+>", " ", c)))
+        a = re.search(r"Tous les produits (.*?\d{5} [^\d]*?) (?:ouvert|ferm|Contacter)", txt, re.I)
+        adr = a.group(1).strip() if a else ""
+        v = re.search(r"\d{5} (.+)$", adr)
+        out.append(lieu("Troc.com " + html.unescape(n.group(2)).strip(), "depot-vente", m.group(1), m.group(2), v.group(1).title() if v else "", adr, "", n.group(1)))
+    return out
+
+def ressourceries():
+    d = requests.get("https://ressourceries.gogocarto.fr/api/elements.json", headers=UA, timeout=60).json()["data"]
+    out = []
+    for e in d:
+        g, a = e.get("geo") or {}, e.get("address") or {}
+        lat, lon = g.get("latitude"), g.get("longitude")
+        if not lat or e.get("status", 1) < 1 or not (41 < lat < 51.5 and -5.5 < lon < 10): continue
+        rue = " ".join(x for x in [a.get("streetNumber"), a.get("streetAddress")] if x)
+        ville = " ".join(x for x in [a.get("postalCode"), a.get("addressLocality")] if x)
+        out.append(lieu(e["name"], "ressourcerie", lat, lon, a.get("addressLocality"), ", ".join(x for x in [rue, ville] if x)))
+    return out
+
+MOTS = ["brocante", "brocanteur", "antiquites", "antiquaire", "depot vente", "troc", "trocante", "vide grenier", "occasion", "occaz",
+        "ressourcerie", "recyclerie", "puces", "grenier", "chineur", "trouvailles", "caverne des particuliers", "emmaus"]
+NOM_OK = re.compile(r"brocant|antiqu|d[ée]p[oô]t.{0,4}vente|\btroc|vide.?grenier|\bgrenier|occas|occaz|ressourcerie|recyclerie|\bpuces\b|chineu|trouvaille|caverne des part|emma[uü]s", re.I)
+HORS_SUJET = re.compile(r"machine|industri|mat[ée]riel|engin|agricol|btp|pi[eè]ces|photo|golf|nautis|bateau|piano|musi|ski\b|sport|mode\b|couture|chic\b|robe|mari[ée]e|dressing|enfant|kid|baby|bijou|\bor\b|montre|v[eê]tement|palette|conteneur|bureau", re.I)
+
+def entreprises():
+    """Annuaire des entreprises (État, Licence Ouverte). Sociétés et associations seulement, jamais les entrepreneurs
+    individuels : leur adresse est souvent leur domicile. Il faut une enseigne déclarée ou au moins un salarié."""
+    out, vus = [], set()
+    for mot in MOTS:
+        page = 1
+        while True:
+            for essai in range(5):
+                r = requests.get("https://recherche-entreprises.api.gouv.fr/search", timeout=40, headers=UA, params={
+                    "q": mot, "activite_principale": "47.79Z", "etat_administratif": "A", "per_page": 25, "page": page, "limite_matching_etablissements": 100})
+                if r.status_code != 429: break
+                time.sleep(3 + 3 * essai)
+            r.raise_for_status(); d = r.json()
+            for e in d["results"]:
+                if str(e.get("nature_juridique") or "1000").startswith("1"): continue
+                for s in {x["siret"]: x for x in [e["siege"]] + e.get("matching_etablissements", [])}.values():
+                    if s["siret"] in vus or s.get("etat_administratif") != "A" or not (s.get("activite_principale") or "").startswith("47.79"): continue
+                    if s.get("statut_diffusion_etablissement") != "O" or not s.get("latitude"): continue
+                    ens = (s.get("liste_enseignes") or [None])[0] or s.get("nom_commercial")
+                    if not ens and s.get("tranche_effectif_salarie") in (None, "NN", "00"): continue
+                    nom = ens if ens and NOM_OK.search(ens) else (e.get("nom_raison_sociale") or ens or "")
+                    if not NOM_OK.search(nom) or HORS_SUJET.search(nom) or EXCLURE.search(nom): continue
+                    vus.add(s["siret"])
+                    n = nom.lower()
+                    typ = type_de(n, {}) or "depot-vente"
+                    v = (s.get("libelle_commune") or "").title()
+                    adr = re.sub(r"\s+\d{5}\s.*$", "", s.get("adresse") or "").title()
+                    out.append(lieu(nom.title() if nom.isupper() else nom, typ, s["latitude"], s["longitude"], v, f"{adr}, {s.get('code_postal') or ''} {v}", verif=1))
+            if page >= d["total_pages"] or page >= 60: break
+            page += 1; time.sleep(.16)
+    return out
+
+def geocode(adr):
+    r = requests.get("https://data.geopf.fr/geocodage/search", params={"q": adr, "limit": 1}, headers=UA, timeout=30).json()["features"]
+    if not r or r[0]["properties"]["score"] < .5: print("adresse introuvable :", adr, file=sys.stderr); return None, None
+    lon, lat = r[0]["geometry"]["coordinates"]; return lat, lon
+
+def manuels():
+    """Enseignes ajoutées à la main : data/manuels.json (nom, type, adresse). Les coordonnées sont calculées."""
+    out = []
+    for m in json.loads((RACINE / "data" / "manuels.json").read_text(encoding="utf-8")):
+        lat, lon = geocode(m["address"])
+        if lat: out.append(lieu(m["name"], m["type"], lat, lon, re.sub(r"^.*\d{5} ", "", m["address"]), m["address"], m.get("hours"), m.get("website"), m.get("phone")))
+    return out
+
+VIDES = {"le", "la", "les", "l", "de", "des", "du", "d", "au", "aux", "et", "a", "sarl", "sas", "eurl", "association", "magasin", "boutique"}
+def mots(nom):
+    import unicodedata
+    n = unicodedata.normalize("NFD", nom.lower()).encode("ascii", "ignore").decode()
+    return {m.rstrip("s") for m in re.findall(r"[a-z0-9]+", n)} - VIDES
+
+def fusion(sources):
+    """Première source prioritaire. Doublon : moins de 60 m, ou moins de 400 m avec un mot du nom en commun
+    (1,5 km pour une même enseigne permanente). On complète les champs vides du lieu gardé."""
+    garde, grille = [], {}
+    for src in sources:
+        for l in src:
+            m, dbl = mots(l["name"]), None
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for g in grille.get((round(l["lat"] / .02) + dx, round(l["lon"] / .03) + dy), []):
+                        d = (((g["lat"] - l["lat"]) * 111) ** 2 + ((g["lon"] - l["lon"]) * 77) ** 2) ** .5
+                        commun = m & mots(g["name"])
+                        if (d < .4 and commun) or (d < .06 and g["type"] == l["type"] and l.get("verif")) or (d < 1.5 and commun and g["type"] == l["type"] == "permanent"): dbl = g
+            if dbl:
+                for k in ("city", "address", "hours", "website", "phone"): dbl[k] = dbl[k] or l[k]
+                if not l.get("verif"): dbl.pop("verif", None)
+                continue
+            garde.append(l); grille.setdefault((round(l["lat"] / .02), round(l["lon"] / .03)), []).append(l)
+    return garde
+
+def osm():
     data = None
     for url in SERVEURS:
         for essai in range(2):
@@ -88,12 +245,12 @@ def main():
                 print(url, e, file=sys.stderr)
             time.sleep(30)
         if data: break
-    if not data: sys.exit("Overpass injoignable")
+    if not data: raise RuntimeError("Overpass injoignable")
     vus, lieux = set(), []
     for el in data.get("elements", []):
         t = el.get("tags", {})
         nom = (t.get("name") or t.get("brand") or "").strip()
-        if not nom or "clothes" in t or EXCLURE.search(nom): continue
+        if not nom or "highway" in t or "route" in t or "public_transport" in t or "clothes" in t or EXCLURE.search(nom): continue
         typ = type_de(nom, t)
         if not typ: continue
         lat = el.get("lat") or el.get("center", {}).get("lat"); lon = el.get("lon") or el.get("center", {}).get("lon")
@@ -104,16 +261,22 @@ def main():
         lieux.append({"name": nom, "type": typ, "lat": round(lat, 5), "lon": round(lon, 5),
                       "city": t.get("addr:city", ""), "address": adresse(t), "hours": t.get("opening_hours", ""),
                       "website": t.get("website") or t.get("contact:website") or "", "phone": t.get("phone") or t.get("contact:phone") or ""})
-    n_osm = len(lieux)
-    try:
-        lieux += ademe(lieux)
-    except Exception as e:
-        print("ADEME ignoré :", e, file=sys.stderr)
-    print(n_osm, "lieux OSM,", len(lieux) - n_osm, "ajoutés depuis l'ADEME")
+    return lieux
+
+def main():
+    avg = avec_cache("au-vide-grenier", au_vide_grenier)
+    base = avec_cache("osm", osm)
+    if not base: sys.exit("Aucune donnée OpenStreetMap")
+    ad = avec_cache("ademe", lambda: ademe([]))
+    if avg:  # le site de l'enseigne fait foi : on retire ses magasins fermés ou mal placés
+        hors = re.compile(r"^au vide.?grenier\b", re.I)
+        base = [l for l in base if not hors.search(l["name"])]; ad = [l for l in ad if not hors.search(l["name"])]
+    lieux = fusion([avg, avec_cache("manuels-geo", manuels), avec_cache("troc-com", troc_com), base,
+                    avec_cache("ressourceries", ressourceries), ad, avec_cache("entreprises", entreprises)])
     lieux.sort(key=lambda x: (x["type"], x["name"]))
     out = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-           "source": "© contributeurs OpenStreetMap (ODbL) · Que faire de mes objets & déchets - ADEME", "total": len(lieux),
-           "par_type": {k: sum(1 for l in lieux if l["type"] == k) for k in ["emmaus", "ressourcerie", "depot-vente", "solidaire"]},
+           "source": "© contributeurs OpenStreetMap (ODbL) · Que faire de mes objets & déchets - ADEME · Réseau National des Ressourceries · Annuaire des entreprises", "total": len(lieux),
+           "par_type": {k: sum(1 for l in lieux if l["type"] == k) for k in ["permanent", "brocante", "depot-vente", "ressourcerie", "emmaus", "solidaire"]},
            "lieux": lieux}
     p = pathlib.Path(__file__).resolve().parent.parent / "public" / "lieux.json"
     p.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

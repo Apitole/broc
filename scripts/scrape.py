@@ -88,6 +88,13 @@ def classify_type(name_raw):
     return "brocante"
 
 
+def marche_de_noel(name):
+    """Marchés de Noël exclus, sauf s'ils annoncent aussi une vraie chine (brocante, vide-grenier, puces, bourse…)."""
+    n = name.lower()
+    return bool(re.search(r"no[eë]l|christmas|weihnacht|avent\b", n)) and not re.search(
+        r"brocant|vide[ -]|puces|antiqu|braderie|bourse|collection|troc|d[ée]p[oô]t", n)
+
+
 def estimate_size(text):
     if not text:
         return "medium"
@@ -667,7 +674,7 @@ def main():
     print(f"  sabradou.com:      {len(events_3)}")
 
     all_events = dedup_events(all_events)
-    all_events = [e for e in all_events if e["date"] >= str(today)]
+    all_events = [e for e in all_events if e["date"] >= str(today) and not marche_de_noel(e["name"])]
     print(f"APRES DEDUP: {len(all_events)}")
 
     all_events.sort(key=lambda e: e["date"])
