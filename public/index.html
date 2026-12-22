@@ -352,7 +352,7 @@ function popupLi(l) {
   const t = LTYPES[l.type] || { c: '#555', l: l.type };
   const site = l.website && /^https?:\/\//.test(l.website) ? l.website : '';
   return `<div class="pp-k" style="color:${t.c === '#E9B872' ? '#9A6B12' : t.c}">${esc(t.l)} · toute l'année</div><div class="pp-t">${esc(l.name)}</div>
-  <div class="pp-i">${l.address ? esc(l.address) + '<br>' : l.city ? '<b>' + esc(l.city) + '</b><br>' : ''}${Math.round(l.km)} km${l.hours ? '<br>🕘 ' + esc(l.hours) : ''}${l.phone ? '<br>☎ ' + esc(l.phone) : ''}${l.verif ? '<br><i>Trouvé dans l’annuaire des entreprises : vérifie qu’il est ouvert avant de te déplacer.</i>' : ''}</div>
+  <div class="pp-i">${l.address ? esc(l.address) + '<br>' : l.city ? '<b>' + esc(l.city) + '</b><br>' : ''}${Math.round(l.km)} km${l.hours ? '<br>🕘 ' + esc(l.hours) : ''}${l.phone ? '<br>☎ ' + esc(l.phone) : ''}${l.verif ? '<br><i>' + (l.verif === 2 ? 'N’est plus sur le site de l’enseigne : fermé ou devenu indépendant. Appelle avant de te déplacer.' : 'Trouvé dans l’annuaire des entreprises : vérifie qu’il est ouvert avant de te déplacer.') + '</i>' : ''}</div>
   <a class="pp-a" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}">Itinéraire →</a>${site ? ` &nbsp; <a class="pp-a" target="_blank" rel="noopener" href="${esc(site)}">Site →</a>` : ''}`;
 }
 

@@ -6,7 +6,7 @@ Complété par les sites des enseignes (Au Vide Grenier, Troc.com), le Réseau N
 l'Annuaire des entreprises (État) et data/manuels.json. Chaque source est gardée dans data/ en cas de panne.
 Génère public/lieux.json. Lancé chaque semaine par .github/workflows/lieux.yml.
 """
-import json, re, sys, time, datetime, pathlib, requests
+import json, os, re, sys, time, datetime, pathlib, requests
 
 SERVEURS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
             "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
@@ -35,6 +35,8 @@ EXCLURE = re.compile(r"confidentiel|immo\b|racing|[ée]lectrom[ée]nager|\bcash\
 
 PERMANENT = re.compile(r"vide.?greniers? permanent|^au vide.?grenier\b|timicmac|occaz.?store|brocante st[ée]phanoise|o.chineur\b|eccokaz", re.I)
 BROCANTE = re.compile(r"brocant|antiqu|\bpuces\b|\bchineu[rs]", re.I)
+
+PAS_UN_LIEU = re.compile(r"^(rue|impasse|mail|place|all[ée]e|chemin|avenue|boulevard|square|route|parking|arr[êe]t|navette)\b|^ancien|\bex[- ]emma|ferm[ée] d[ée]finit|disciples|emma[uü]s connect|(restos?|restaurants?) du c(oe|œ)ur|[ée]picerie|ca\$h", re.I)
 
 def type_de(nom, t):
     n = nom.lower()
@@ -109,6 +111,7 @@ def avec_cache(nom, fonction):
     """Garde la dernière bonne version : un site en panne ne fait pas disparaître ses lieux de la carte."""
     f = RACINE / "data" / f"{nom}.json"
     ancien = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+    if os.environ.get("SANS_RELEVE"): return ancien  # refait la carte à partir de data/, sans interroger les sites
     try:
         neuf = fonction()
         if neuf and len(neuf) >= 0.6 * len(ancien):
@@ -220,30 +223,51 @@ def manuels():
     return out
 
 VIDES = {"le", "la", "les", "l", "de", "des", "du", "d", "au", "aux", "et", "a", "sarl", "sas", "eurl", "association", "magasin", "boutique"}
+GENERIQUES = {"brocante", "antiquite", "antiquaire", "depot", "vente", "emmau", "communaute", "ressourcerie", "recyclerie", "troc", "com", "occasion", "puce",
+              "marche", "galerie", "solidaire", "secour", "populaire", "francai", "croix", "rouge", "saint", "st", "sur", "en", "village", "atelier", "grenier", "vide", "art", "deco"}
 def mots(nom):
     import unicodedata
-    n = unicodedata.normalize("NFD", nom.lower()).encode("ascii", "ignore").decode()
+    n = unicodedata.normalize("NFD", nom.lower().replace("œ", "oe")).encode("ascii", "ignore").decode()
     return {m.rstrip("s") for m in re.findall(r"[a-z0-9]+", n)} - VIDES
 
 def fusion(sources):
-    """Première source prioritaire. Doublon : moins de 60 m, ou moins de 400 m avec un mot du nom en commun
-    (1,5 km pour une même enseigne permanente). On complète les champs vides du lieu gardé."""
+    """Première source prioritaire. Doublon entre deux sources : même mot distinctif à moins de 400 m, ou mot
+    générique (« Emmaüs », « brocante ») à moins de 150 m. Dans une même source : même nom à moins de 60 m."""
     garde, grille = [], {}
-    for src in sources:
+    for i, src in enumerate(sources):
         for l in src:
+            if PAS_UN_LIEU.search(l["name"]): continue
             m, dbl = mots(l["name"]), None
-            for dx in (-1, 0, 1):
-                for dy in (-1, 0, 1):
-                    for g in grille.get((round(l["lat"] / .02) + dx, round(l["lon"] / .03) + dy), []):
-                        d = (((g["lat"] - l["lat"]) * 111) ** 2 + ((g["lon"] - l["lon"]) * 77) ** 2) ** .5
-                        commun = m & mots(g["name"])
-                        if (d < .4 and commun) or (d < .06 and g["type"] == l["type"] and l.get("verif")) or (d < 1.5 and commun and g["type"] == l["type"] == "permanent"): dbl = g
+            cx, cy = round(l["lat"] / .02), round(l["lon"] / .03)
+            for g, ig in (x for dx in (-1, 0, 1) for dy in (-1, 0, 1) for x in grille.get((cx + dx, cy + dy), [])):
+                d = (((g["lat"] - l["lat"]) * 111) ** 2 + ((g["lon"] - l["lon"]) * 77) ** 2) ** .5
+                commun = m & mots(g["name"])
+                if ig == i: ok = d < .06 and m == mots(g["name"])
+                else: ok = (commun - GENERIQUES and d < .4) or (commun and d < .15) or (l.get("verif") and d < .04) or (commun and d < 1.5 and g["type"] == l["type"] == "permanent")
+                if ok: dbl = g; break
             if dbl:
                 for k in ("city", "address", "hours", "website", "phone"): dbl[k] = dbl[k] or l[k]
                 if not l.get("verif"): dbl.pop("verif", None)
                 continue
-            garde.append(l); grille.setdefault((round(l["lat"] / .02), round(l["lon"] / .03)), []).append(l)
+            l = dict(l); garde.append(l); grille.setdefault((cx, cy), []).append((l, i))
     return garde
+
+def completer_villes(lieux):
+    """Retrouve la commune et l'adresse des lieux qui n'en ont pas (géocodage inverse de l'IGN, par lots)."""
+    import csv, io
+    vides = [l for l in lieux if not l["city"]]
+    for k in range(0, len(vides), 1000):
+        lot = vides[k:k + 1000]
+        f = "id,lat,lon\n" + "".join(f"{i},{l['lat']},{l['lon']}\n" for i, l in enumerate(lot))
+        try:
+            r = requests.post("https://data.geopf.fr/geocodage/reverse/csv", files={"data": ("p.csv", f, "text/csv")}, timeout=180)
+            r.raise_for_status()
+            for row in csv.DictReader(io.StringIO(r.content.decode("utf-8"))):
+                l = lot[int(row["id"])]
+                if row.get("result_city"):
+                    l["city"] = row["result_city"]
+                    if not l["address"]: l["address"] = "vers " + (row.get("result_label") or row["result_city"])
+        except Exception as e: print("villes non complétées :", e, file=sys.stderr)
 
 def osm(requete=REQUETE):
     data = None
@@ -281,11 +305,19 @@ def main():
     broc = avec_cache("osm-brocantes", lambda: osm(REQUETE_BROC))
     if not base: sys.exit("Aucune donnée OpenStreetMap")
     ad = avec_cache("ademe", lambda: ademe([]))
+    anciens = []
     if avg:  # le site de l'enseigne fait foi : on retire ses magasins fermés ou mal placés
         hors = re.compile(r"^au vide.?grenier\b", re.I)
-        base = [l for l in base if not hors.search(l["name"])]; broc = [l for l in broc if not hors.search(l["name"])]; ad = [l for l in ad if not hors.search(l["name"])]
+        ecart = lambda x, y: (((x["lat"] - y["lat"]) * 111) ** 2 + ((x["lon"] - y["lon"]) * 77) ** 2) ** .5
+        for l in base + broc + ad:  # plus sur le site de l'enseigne : fermé ou devenu indépendant
+            if hors.search(l["name"]) and "fouillouse" not in (l["name"] + l["city"]).lower() and min(ecart(l, a) for a in avg) > 5 \
+               and all(ecart(l, a) > 2 for a in anciens): anciens.append({**l, "type": "permanent", "verif": 2})
+        base, broc, ad = ([l for l in x if not hors.search(l["name"])] for x in (base, broc, ad))
     lieux = fusion([avg, avec_cache("manuels-geo", manuels), avec_cache("troc-com", troc_com), base, broc,
-                    avec_cache("ressourceries", ressourceries), ad, avec_cache("entreprises", entreprises)])
+                    avec_cache("ressourceries", ressourceries), ad, anciens, avec_cache("entreprises", entreprises)])
+    completer_villes(lieux)
+    for l in lieux:
+        if l["city"].isupper(): l["city"] = l["city"].title()
     lieux.sort(key=lambda x: (x["type"], x["name"]))
     out = {"generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
            "source": "© contributeurs OpenStreetMap (ODbL) · Que faire de mes objets & déchets - ADEME · Réseau National des Ressourceries · Annuaire des entreprises", "total": len(lieux),
