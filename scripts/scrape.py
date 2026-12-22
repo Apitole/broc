@@ -91,6 +91,8 @@ def classify_type(name_raw):
 def marche_de_noel(name):
     """Marchés de Noël exclus, sauf s'ils annoncent aussi une vraie chine (brocante, vide-grenier, puces, bourse…)."""
     n = name.lower()
+    if re.search(r"(villages?|march[ée]s?) de (la )?(saint|st)[ -]nicolas", n):
+        return True
     return bool(re.search(r"no[eë]l|christmas|weihnacht|avent\b", n)) and not re.search(
         r"brocant|vide[ -]|puces|antiqu|braderie|bourse|collection|troc|d[ée]p[oô]t", n)
 

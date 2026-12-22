@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La carte des chines — L'École des Brocanteurs</title>
-<meta name="description" content="Brocantes, vide-greniers et vide-maisons des 14 prochains jours, plus les Emmaüs, ressourceries et dépôts-vente près de chez toi.">
+<meta name="description" content="Brocantes, vide-greniers et vide-maisons des 14 prochains jours, plus les vides-greniers permanents, dépôts-vente, brocanteurs, Emmaüs et ressourceries près de chez toi.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
@@ -157,7 +157,7 @@ input[type=range]{accent-color:var(--red);width:96px}
 </head>
 <body>
 
-<div class="top"><span>Brocantes et vide-greniers des 14 prochains jours · Emmaüs, ressourceries et dépôts-vente</span><a href="https://ecole-des-brocanteurs-site.vercel.app/" target="_blank" rel="noopener">L'École des Brocanteurs →</a></div>
+<div class="top"><span>Brocantes et vide-greniers des 14 prochains jours · Dépôts-vente, brocanteurs, Emmaüs et ressourceries</span><a href="https://ecole-des-brocanteurs-site.vercel.app/" target="_blank" rel="noopener">L'École des Brocanteurs →</a></div>
 <header class="head" id="head">
   <a class="logo" href="./">LA CARTE <em>des chines</em></a>
   <div class="search" id="search">
@@ -177,14 +177,14 @@ input[type=range]{accent-color:var(--red);width:96px}
     <div class="ctrl" id="ctrlEv">
       <div class="lbl">Quand</div><div class="chips" id="dates"></div>
       <div class="lbl">Quoi</div><div class="chips wrap" id="types"></div>
-      <label class="voir-li"><input type="checkbox" id="voirLi"> Afficher aussi les lieux à l'année (Emmaüs, ressourceries…)</label>
+      <label class="voir-li"><input type="checkbox" id="voirLi" checked> Afficher aussi les lieux à l'année (dépôts-vente, Emmaüs…)</label>
       <div class="chips wrap" id="ltypes2" hidden></div>
     </div>
     <div class="ctrl" id="ctrlLi" hidden>
       <div class="lbl">Type de lieu</div><div class="chips wrap" id="ltypes"></div>
     </div>
     <div class="list" id="list"></div>
-    <div class="legal" id="legal">Événements : brocabrac.fr · Lieux : © contributeurs OpenStreetMap, <a href="https://quefairedemesdechets.ademe.fr" target="_blank" rel="noopener">Que faire de mes objets &amp; déchets - ADEME</a></div>
+    <div class="legal" id="legal">Événements : brocabrac.fr · Lieux : © contributeurs OpenStreetMap, <a href="https://quefairedemesdechets.ademe.fr" target="_blank" rel="noopener">Que faire de mes objets &amp; déchets - ADEME</a>, Réseau National des Ressourceries, Annuaire des entreprises, sites des enseignes</div>
   </aside>
   <div id="map"></div>
   <button class="btn fab" id="fab">Voir la liste</button>
@@ -194,7 +194,7 @@ input[type=range]{accent-color:var(--red);width:96px}
   <div class="card">
     <div class="k">L'École des Brocanteurs · la carte</div>
     <h1>Où chiner <em>près de chez toi</em> ?</h1>
-    <p>Les brocantes et vide-greniers des 14 prochains jours, et toute l'année les Emmaüs, ressourceries et dépôts-vente.</p>
+    <p>Les brocantes et vide-greniers des 14 prochains jours, et toute l'année les vides-greniers permanents, dépôts-vente, brocanteurs, Emmaüs et ressourceries.</p>
     <div class="row">
       <div class="field"><input type="text" id="wq" placeholder="Entre ta ville…" autocomplete="off" aria-label="Ta ville"><div class="ac" id="wAC"></div></div>
     </div>
@@ -224,9 +224,11 @@ const TYPES = {
   'vide-dressing': { c: '#8A8A8A', l: 'Vide-dressing' },
 };
 const LTYPES = {
+  'permanent':    { c: '#C2410C', l: 'Vide-grenier permanent', k: 'V' },
+  'brocante':     { c: '#7A1F1F', l: 'Brocante / antiquaire', k: 'B' },
+  'depot-vente':  { c: '#B8860B', l: 'Dépôt-vente', k: 'D' },
   'emmaus':       { c: '#111111', l: 'Emmaüs', k: 'E' },
   'ressourcerie': { c: '#1F7A8C', l: 'Ressourcerie', k: 'R' },
-  'depot-vente':  { c: '#B8860B', l: 'Dépôt-vente', k: 'D' },
   'solidaire':    { c: '#5B4B8A', l: 'Boutique solidaire', k: 'S' },
 };
 const J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], JL = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
@@ -248,7 +250,7 @@ const grappe = (cls) => (c) => { const n = c.getChildCount(), d = n < 10 ? 34 : 
 const optsGrappe = { showCoverageOnHover: false, maxClusterRadius: 42, spiderfyOnMaxZoom: true, disableClusteringAtZoom: 14 };
 calque = L.markerClusterGroup({ ...optsGrappe, iconCreateFunction: grappe('') }).addTo(map);
 let calqueLi = L.markerClusterGroup({ ...optsGrappe, iconCreateFunction: grappe('li') }).addTo(map);
-let voirLieux = false;
+let voirLieux = true;
 
 // ── Chargement ──
 async function charger() {
@@ -350,7 +352,7 @@ function popupLi(l) {
   const t = LTYPES[l.type] || { c: '#555', l: l.type };
   const site = l.website && /^https?:\/\//.test(l.website) ? l.website : '';
   return `<div class="pp-k" style="color:${t.c === '#E9B872' ? '#9A6B12' : t.c}">${esc(t.l)} · toute l'année</div><div class="pp-t">${esc(l.name)}</div>
-  <div class="pp-i">${l.address ? esc(l.address) + '<br>' : l.city ? '<b>' + esc(l.city) + '</b><br>' : ''}${Math.round(l.km)} km${l.hours ? '<br>🕘 ' + esc(l.hours) : ''}${l.phone ? '<br>☎ ' + esc(l.phone) : ''}</div>
+  <div class="pp-i">${l.address ? esc(l.address) + '<br>' : l.city ? '<b>' + esc(l.city) + '</b><br>' : ''}${Math.round(l.km)} km${l.hours ? '<br>🕘 ' + esc(l.hours) : ''}${l.phone ? '<br>☎ ' + esc(l.phone) : ''}${l.verif ? '<br><i>Trouvé dans l’annuaire des entreprises : vérifie qu’il est ouvert avant de te déplacer.</i>' : ''}</div>
   <a class="pp-a" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lon}">Itinéraire →</a>${site ? ` &nbsp; <a class="pp-a" target="_blank" rel="noopener" href="${esc(site)}">Site →</a>` : ''}`;
 }
 
