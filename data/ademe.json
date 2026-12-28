@@ -2981,17 +2981,6 @@
 "phone": ""
 },
 {
-"name": "Le Bibliovore Paris 3",
-"type": "depot-vente",
-"lat": 48.86046,
-"lon": 2.36413,
-"city": "Paris",
-"address": "4 rue Debelleyme, 75003 Paris",
-"hours": "",
-"website": "https://www.lebibliovore.fr/les-librairies/paris-3/",
-"phone": "09 87 76 74 04"
-},
-{
 "name": "Les Recycl'Arts",
 "type": "solidaire",
 "lat": 44.51834,
@@ -3001,6 +2990,17 @@
 "hours": "Tu-Fr 09:00-13:00,14:00-17:00; Sa 10:00-13:00,14:00-18:00",
 "website": "https://www.lesrecyclarts.fr/collectes",
 "phone": ""
+},
+{
+"name": "Le Bibliovore Paris 3",
+"type": "depot-vente",
+"lat": 48.86046,
+"lon": 2.36413,
+"city": "Paris",
+"address": "4 rue Debelleyme, 75003 Paris",
+"hours": "",
+"website": "https://www.lebibliovore.fr/les-librairies/paris-3/",
+"phone": "09 87 76 74 04"
 },
 {
 "name": "Grand Chambord Solidaire - COMITE D'AMIS EMMAÜS SAINT LAURENT NOUAN",
@@ -19217,17 +19217,6 @@
 "phone": ""
 },
 {
-"name": "Changement De Cap - Esprits Libres",
-"type": "solidaire",
-"lat": 44.62278,
-"lon": 4.38254,
-"city": "Aubenas",
-"address": "13 rue des réservoirs, 07200 Aubenas",
-"hours": "",
-"website": "https://changedecap.fr/",
-"phone": ""
-},
-{
 "name": "Au vide Grenier Mazamet",
 "type": "permanent",
 "lat": 43.49636,
@@ -19237,6 +19226,17 @@
 "hours": "",
 "website": "https://www.auvidegrenier.fr/magasins/mazamet",
 "phone": "05 63 98 53 85"
+},
+{
+"name": "Changement De Cap - Esprits Libres",
+"type": "solidaire",
+"lat": 44.62278,
+"lon": 4.38254,
+"city": "Aubenas",
+"address": "13 rue des réservoirs, 07200 Aubenas",
+"hours": "",
+"website": "https://changedecap.fr/",
+"phone": ""
 },
 {
 "name": "Marché d’Aligre",
@@ -20537,6 +20537,17 @@
 "phone": "05.59.26.64.26"
 },
 {
+"name": "Association Geist 21",
+"type": "solidaire",
+"lat": 48.02395,
+"lon": -1.74244,
+"city": "Bruz",
+"address": "35170 Bruz",
+"hours": "",
+"website": "",
+"phone": "02 99 41 15 61"
+},
+{
 "name": "La Ressourcerie de Malakoff",
 "type": "ressourcerie",
 "lat": 48.82184,
@@ -20557,17 +20568,6 @@
 "hours": "",
 "website": "https://fr-fr.facebook.com/RecyclerieBourges",
 "phone": ""
-},
-{
-"name": "Association Geist 21",
-"type": "solidaire",
-"lat": 48.02395,
-"lon": -1.74244,
-"city": "Bruz",
-"address": "35170 Bruz",
-"hours": "",
-"website": "",
-"phone": "02 99 41 15 61"
 },
 {
 "name": "Bâticycle",
@@ -26533,7 +26533,7 @@
 },
 {
 "name": "Comme au vide grenier",
-"type": "depot-vente",
+"type": "permanent",
 "lat": 46.65766,
 "lon": -1.44804,
 "city": "La Roche-Sur-Yon",

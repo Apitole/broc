@@ -484,6 +484,17 @@
 "phone": ""
 },
 {
+"name": "Brocante de la cave au grenier",
+"type": "brocante",
+"lat": 41.61966,
+"lon": 8.97277,
+"city": "",
+"address": "",
+"hours": "",
+"website": "",
+"phone": ""
+},
+{
 "name": "Brocante & Art de vivre",
 "type": "brocante",
 "lat": 48.43287,
@@ -671,23 +682,12 @@
 "phone": ""
 },
 {
-"name": "Au Temps des Cerises",
-"type": "brocante",
-"lat": 48.89613,
-"lon": 2.0949,
-"city": "",
-"address": "22 Rue du Vieil Abreuvoir, 78100",
-"hours": "",
-"website": "",
-"phone": ""
-},
-{
 "name": "Dépôt Vente Brocante",
 "type": "depot-vente",
 "lat": 48.89864,
 "lon": 2.0889,
-"city": "Saint-Germain-en-Laye",
-"address": "21 Rue de Poissy, 78100 Saint-Germain-en-Laye",
+"city": "",
+"address": "21 Rue de Poissy",
 "hours": "",
 "website": "",
 "phone": ""
@@ -708,8 +708,8 @@
 "type": "brocante",
 "lat": 48.89922,
 "lon": 2.08886,
-"city": "Saint-Germain-en-Laye",
-"address": "70b Rue de Poissy, 78100 Saint-Germain-en-Laye",
+"city": "",
+"address": "70b Rue de Poissy",
 "hours": "",
 "website": "",
 "phone": ""
@@ -737,12 +737,12 @@
 "phone": ""
 },
 {
-"name": "Jacques Sauquet Antiquités",
+"name": "(Jacques Sauquet Antiquités)",
 "type": "brocante",
-"lat": 48.89949,
-"lon": 2.07919,
+"lat": 48.89941,
+"lon": 2.07908,
 "city": "",
-"address": "141 Rue Léon Desoyer, 78100",
+"address": "141 Rue Léon Desoyer",
 "hours": "",
 "website": "",
 "phone": ""
@@ -992,7 +992,7 @@
 {
 "name": "Attelets Corozo et noix de coco",
 "type": "brocante",
-"lat": 43.60631,
+"lat": 43.6063,
 "lon": 2.2437,
 "city": "",
 "address": "",
@@ -2695,17 +2695,6 @@
 "phone": ""
 },
 {
-"name": "Broc & Boc'O - Comme à la maison",
-"type": "brocante",
-"lat": 43.61364,
-"lon": 1.08214,
-"city": "",
-"address": "",
-"hours": "",
-"website": "https://www.brocetboco.fr/",
-"phone": "+33 6 89 98 75 63"
-},
-{
 "name": "harold brunelli",
 "type": "brocante",
 "lat": 47.73486,
@@ -3271,8 +3260,8 @@
 "type": "brocante",
 "lat": 43.59217,
 "lon": 3.90551,
-"city": "Montpellier",
-"address": "1348 Avenue Raymond Dugrand, 34000 Montpellier",
+"city": "",
+"address": "",
 "hours": "",
 "website": "",
 "phone": ""
@@ -7546,7 +7535,7 @@
 "phone": ""
 },
 {
-"name": "Antiquaire Jean Menu",
+"name": "Antiquités JY Menu",
 "type": "brocante",
 "lat": 47.92129,
 "lon": 0.74277,
@@ -8311,6 +8300,17 @@
 "lon": 1.87312,
 "city": "",
 "address": "",
+"hours": "Mo 10:00-18:00; Th-Su 14:00-18:00",
+"website": "",
+"phone": ""
+},
+{
+"name": "Brocante des Couverts",
+"type": "brocante",
+"lat": 43.08821,
+"lon": 1.87344,
+"city": "",
+"address": "",
 "hours": "",
 "website": "",
 "phone": ""
@@ -9070,17 +9070,6 @@
 "lon": 0.11139,
 "city": "Le Havre",
 "address": "40 Quai Michel Féré, 76600 Le Havre",
-"hours": "",
-"website": "",
-"phone": ""
-},
-{
-"name": "Brocante Jenner",
-"type": "brocante",
-"lat": 49.50871,
-"lon": 0.13571,
-"city": "Le Havre",
-"address": "134 Rue Louis Blanc, 76600 Le Havre",
 "hours": "",
 "website": "",
 "phone": ""
@@ -13112,6 +13101,17 @@
 "phone": ""
 },
 {
+"name": "Antiquites",
+"type": "brocante",
+"lat": 48.86534,
+"lon": 2.33614,
+"city": "",
+"address": "",
+"hours": "",
+"website": "",
+"phone": ""
+},
+{
 "name": "Philippine ou La Symphonie du Temps Passé",
 "type": "brocante",
 "lat": 46.95012,
@@ -13530,6 +13530,17 @@
 "phone": ""
 },
 {
+"name": "Historiae",
+"type": "brocante",
+"lat": 48.09743,
+"lon": -0.35037,
+"city": "",
+"address": "",
+"hours": "",
+"website": "",
+"phone": ""
+},
+{
 "name": "Marché aux Puces de la porte de Montreuil",
 "type": "brocante",
 "lat": 48.85725,
@@ -13844,6 +13855,17 @@
 "lon": 0.35903,
 "city": "",
 "address": "",
+"hours": "",
+"website": "",
+"phone": ""
+},
+{
+"name": "Antiquités de la Licorne",
+"type": "brocante",
+"lat": 47.81404,
+"lon": -0.08833,
+"city": "Malicorne-sur-Sarthe",
+"address": "Rue Carnot, 72270 Malicorne-sur-Sarthe",
 "hours": "",
 "website": "",
 "phone": ""
@@ -17730,6 +17752,61 @@
 "hours": "Th-Sa 14:30-18:30",
 "website": "https://leclercqantiquites.com",
 "phone": "+33 6 12 41 04 94"
+},
+{
+"name": "La Chine pop'ulaire",
+"type": "brocante",
+"lat": 44.01129,
+"lon": 4.41656,
+"city": "",
+"address": "",
+"hours": "",
+"website": "",
+"phone": ""
+},
+{
+"name": "Bruno Questel",
+"type": "brocante",
+"lat": 49.44099,
+"lon": 1.09868,
+"city": "",
+"address": "",
+"hours": "Tu-Sa 10:00-12:30,14:30-19:00",
+"website": "",
+"phone": "+33 2 35 98 23 79"
+},
+{
+"name": "Des pulls dans ma commode",
+"type": "brocante",
+"lat": 49.44079,
+"lon": 1.09855,
+"city": "",
+"address": "",
+"hours": "Mo-Fr 09:00-18:00",
+"website": "https://despullsdansmacommode.com/",
+"phone": "+33 6 12 56 32 73"
+},
+{
+"name": "Guillaume Duchemin Antiquités",
+"type": "brocante",
+"lat": 49.44094,
+"lon": 1.09879,
+"city": "",
+"address": "",
+"hours": "",
+"website": "https://www.guillaume-duchemin.fr/",
+"phone": "+33 6 03 09 42 05"
+},
+{
+"name": "Antiquités",
+"type": "brocante",
+"lat": 43.08728,
+"lon": 1.87535,
+"city": "",
+"address": "",
+"hours": "",
+"website": "",
+"phone": ""
 },
 {
 "name": "Marché aux Puces de Saint-Ouen",
